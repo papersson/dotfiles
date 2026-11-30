@@ -18,7 +18,14 @@ rex.bind("ctrl+a>h", "pane.focus", { direction = "left" })
 rex.bind("ctrl+a>j", "pane.focus", { direction = "down" })
 rex.bind("ctrl+a>k", "pane.focus", { direction = "up" })
 rex.bind("ctrl+a>l", "pane.focus", { direction = "right" })
-rex.bind("ctrl+a>;", "pane.focus_recent.in_tab")
+-- tmux's last-pane. Rex 0.1.0-preview.37 dropped pane.focus_recent.in_tab and
+-- has no most-recent-pane action, so this steps back through the panes with
+-- wrap: in a two-pane tab, the usual case, it toggles like last-pane.
+rex.bind("ctrl+a>;", function(ctx)
+  local _, err = rex.session.focus_previous_pane{ session_id = ctx.session_id, wrap = true }
+  if err then error(err) end
+  return true
+end)
 rex.bind("ctrl+a>o", "pane.focus_next")
 rex.bind("ctrl+a>z", "pane.zoom")
 rex.bind("ctrl+a>x", "pane.close")
@@ -85,10 +92,6 @@ local function load_addon(name, load)
   local ok, err = pcall(load)
   if not ok then print("init.lua: skipped " .. name .. ": " .. tostring(err)) end
 end
-
--- rex-durable: command palette actions. rex_durable.lua is written next to
--- this file by github.com/fazxes/rex-durable's install.sh.
-load_addon("rex-durable", function() require("rex_durable") end)
 
 -- nurx: picker for `nurx` in nushell. Clone github.com/fdncred/nu-rex-integration
 -- to ~/Developer/tools.
