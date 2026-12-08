@@ -184,6 +184,7 @@ Video, frame sequences, renders, datasets and other bulk files live on z840 (`/t
   - To find earlier work by any agent, use the atuin MCP tools (`atuin_threads_search`, then `atuin_threads_read`) or `atuin threads search <words> [--harness codex] --style json` instead of grepping `~/.claude/projects`. Each result's `session.atuin_id` is the thread id; its last 8 characters are enough.
   - To hand a thread to another agent: `atuin resume <id> --in <agent> --print`, with `<agent>` one of `claude-code`, `codex`, `opencode`, `pi`, `copilot`. It writes the thread out as a new session of that agent and prints the command that resumes it. `--fork` instead makes a new session of the thread's own agent with the same history.
 - **worklog** (skill) turns that history into reports, runbooks and CLAUDE.md rules.
+- **Colab GPUs** (`colab`, via Google AI Ultra, 1000 compute units/mo): on-demand NVIDIA GPUs (`T4`, `L4`, `A100`, `H100`, `G4` 96 GB) from the terminal, installed and authenticated. Suggest it when a task would clearly benefit from GPU compute (video/vision inference, transcription, embeddings, training, heavy CUDA workloads). **Always ask before provisioning a runtime**, read `colab skill` before using it, prefer `colab run` (auto-stops) or `colab stop` immediately when done, and check balance with `colab usage`.
 
 ## CLAUDE.md hierarchy
 
