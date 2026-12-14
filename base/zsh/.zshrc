@@ -176,3 +176,4 @@ export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 
 . "$HOME/.local/bin/env"
+export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
