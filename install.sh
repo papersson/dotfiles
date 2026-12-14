@@ -149,12 +149,20 @@ fi
 header "Setting up Starship..."
 # Config is referenced via STARSHIP_CONFIG env var, no symlink needed
 
-# Claude Code
-header "Setting up Claude Code..."
-mkdir -p "$HOME/.claude"
+# Shared coding-agent configuration (Claude Code, Codex, Antigravity / T3 Code)
+header "Setting up coding agents..."
+mkdir -p "$HOME/.agents" "$HOME/.claude" "$HOME/.codex" "$HOME/.gemini" "$HOME/.local/bin"
+backup_and_link "$DOTFILES/agents/AGENTS.md" "$HOME/.agents/AGENTS.md"
+backup_and_link "$DOTFILES/agents/AGENTS.md" "$HOME/.codex/AGENTS.md"
+backup_and_link "$DOTFILES/agents/AGENTS.md" "$HOME/.gemini/GEMINI.md"
 backup_and_link "$DOTFILES/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"
 backup_and_link "$DOTFILES/claude/settings.json" "$HOME/.claude/settings.json"
 backup_and_link "$DOTFILES/claude/statusline.sh" "$HOME/.claude/statusline.sh"
+backup_and_link "$DOTFILES/bin/sync-plugin-skills" "$HOME/.local/bin/sync-plugin-skills"
+chmod +x "$DOTFILES/bin/sync-plugin-skills"
+if command -v python3 &> /dev/null; then
+    "$HOME/.local/bin/sync-plugin-skills" --sync-claude-skills || warn "sync-plugin-skills exited non-zero"
+fi
 
 # Readline / libedit
 header "Setting up Readline..."
