@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+token_path="$HOME/.config/op-agent/token"
+op_bin="$(command -v op || true)"
+if [ -z "$op_bin" ] && [ -x /opt/homebrew/bin/op ]; then
+  op_bin=/opt/homebrew/bin/op
+fi
+if [ -z "$op_bin" ]; then
+  echo "op-agent: op CLI not found (install with 'brew install --cask 1password-cli')" >&2
+  exit 1
+fi
+if [ ! -r "$token_path" ]; then
+  echo "op-agent: token missing at $token_path" >&2
+  exit 1
+fi
+perms="$(stat -f '%Lp' "$token_path")"
+case "$perms" in
+  400|600) ;;
+  *)
+    echo "op-agent: refusing to read $token_path with insecure mode $perms (expected 400/600)" >&2
+    exit 1
+    ;;
+esac
+OP_SERVICE_ACCOUNT_TOKEN="$(< "$token_path")"
+export OP_SERVICE_ACCOUNT_TOKEN
+if [ -z "$OP_SERVICE_ACCOUNT_TOKEN" ]; then
+  echo "op-agent: token file $token_path is empty" >&2
+  exit 1
+fi
+case "${1:-}" in
+  status)
+    shift
+    exec "$op_bin" service-account ratelimit "$@"
+    ;;
+  "")
+    echo "usage: op-agent status | op-agent <op subcommand...>" >&2
+    exit 2
+    ;;
+  *)
+    exec "$op_bin" "$@"
+    ;;
+esac

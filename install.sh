@@ -160,6 +160,10 @@ backup_and_link "$DOTFILES/claude/settings.json" "$HOME/.claude/settings.json"
 backup_and_link "$DOTFILES/claude/statusline.sh" "$HOME/.claude/statusline.sh"
 backup_and_link "$DOTFILES/bin/sync-plugin-skills" "$HOME/.local/bin/sync-plugin-skills"
 chmod +x "$DOTFILES/bin/sync-plugin-skills"
+if [[ "$(uname)" == "Darwin" ]]; then
+    backup_and_link "$DOTFILES/bin/op-agent" "$HOME/.local/bin/op-agent"
+    chmod +x "$DOTFILES/bin/op-agent"
+fi
 if command -v python3 &> /dev/null; then
     "$HOME/.local/bin/sync-plugin-skills" --sync-claude-skills || warn "sync-plugin-skills exited non-zero"
 fi

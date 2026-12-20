@@ -192,9 +192,9 @@ Render frame sequences (Blender, ffmpeg image2) are intermediate: once a cut is 
 
 ## Passwords & secrets (1Password + `sops`)
 
-- **1Password** is the system of record for logins (`Personal`, agent-inaccessible via `z840` Service Account) and agent/infra credentials (`Agent-z840` for service tokens/API keys/logins; `Infra-Root` for `age`/SSH/cloud/infra keys). Use `op` on desktop hosts (Touch ID/Polkit) or `op-agent` on `z840` (read/write Service Account on both custom vaults; check health with `op-agent status`).
-- **Check 1Password first** (`op item list --vault Agent-z840` / `Infra-Root`, or `op-agent` on `z840`) before searching `.env` files, `atuin`, or asking Patrik. When creating a new service token, API key, or infra login, save it to `Agent-z840` or `Infra-Root` immediately using an `op://`-safe title (no `( )`, `/`, or `&`).
-- **Never print raw secrets** to stdout, chat, or shell history — inject via `op run` / `op-agent run` / `op inject` (or 1Password Environments), and pass new secrets over stdin JSON. Never poll `op-agent` in a loop (1,000 req/day Service Account cap).
+- **1Password** is the system of record for logins (`Personal`, agent-inaccessible) and agent/infra credentials (`Agent-z840` for service tokens/API keys/logins; `Infra-Root` for `age`/SSH/cloud/infra keys). Agents use **`op-agent`** on both `carbon` and `z840` (unattended Service Account with read/write access to both custom vaults, zero GUI/Touch ID popups; check health with `op-agent status`). Reserve plain `op` for interactive human Touch ID/Polkit use only.
+- **Check 1Password first** (`op-agent item list --vault Agent-z840` / `Infra-Root`) before searching `.env` files, `atuin`, or asking Patrik. When creating a new service token, API key, or infra login, save it to `Agent-z840` or `Infra-Root` immediately using an `op://`-safe title (no `( )`, `/`, or `&`).
+- **Never print raw secrets** to stdout, chat, or shell history — inject via `op-agent run` / `op-agent inject` (or 1Password Environments), and pass new secrets over stdin JSON. Never poll `op-agent` in a loop (1,000 req/day Service Account cap).
 - **Boundaries:** boot/daemon secrets stay in `sops-nix`; one-off `Personal` secrets come through T3 `request_secret`, never chat. Runbook: `~/nixos-config/docs/runbooks/1password-setup.md` (on `z840`).
 
 ## Drafts and ideas
