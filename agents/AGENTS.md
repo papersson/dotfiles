@@ -190,6 +190,13 @@ Render frame sequences (Blender, ffmpeg image2) are intermediate: once a cut is 
 - **worklog** (skill) turns that history into reports, runbooks and CLAUDE.md rules.
 - **Colab GPUs** (`colab`, via Google AI Ultra, 1000 compute units/mo): on-demand NVIDIA GPUs (`T4`, `L4`, `A100`, `H100`, `G4` 96 GB) from the terminal, installed and authenticated. Suggest it when a task would clearly benefit from GPU compute (video/vision inference, transcription, embeddings, training, heavy CUDA workloads). **Always ask before provisioning a runtime**, read `colab skill` before using it, prefer `colab run` (auto-stops) or `colab stop` immediately when done, and check balance with `colab usage`.
 
+## Passwords & secrets (1Password + `sops`)
+
+- **1Password** is the system of record for logins (`Personal`, agent-inaccessible via `z840` Service Account) and agent/infra credentials (`Agent-z840` for service tokens/API keys/logins; `Infra-Root` for `age`/SSH/cloud/infra keys). Use `op` on desktop hosts (Touch ID/Polkit) or `op-agent` on `z840` (read/write Service Account on both custom vaults; check health with `op-agent status`).
+- **Check 1Password first** (`op item list --vault Agent-z840` / `Infra-Root`, or `op-agent` on `z840`) before searching `.env` files, `atuin`, or asking Patrik. When creating a new service token, API key, or infra login, save it to `Agent-z840` or `Infra-Root` immediately using an `op://`-safe title (no `( )`, `/`, or `&`).
+- **Never print raw secrets** to stdout, chat, or shell history — inject via `op run` / `op-agent run` / `op inject` (or 1Password Environments), and pass new secrets over stdin JSON. Never poll `op-agent` in a loop (1,000 req/day Service Account cap).
+- **Boundaries:** boot/daemon secrets stay in `sops-nix`; one-off `Personal` secrets come through T3 `request_secret`, never chat. Runbook: `~/nixos-config/docs/runbooks/1password-setup.md` (on `z840`).
+
 ## Drafts and ideas
 
 Undecided design notes — ideas being weighed, proposals not yet adopted — live in `~/drafts/`, one file per idea. This is deliberately *outside* the instruction scope hierarchy: that hierarchy is for decided rules that should load as context within a scope, whereas a draft is not-yet-context, and often not yet sure which scope it belongs to. Keeping drafts out of project trees also stops an agent from reading a maybe as guidance.
